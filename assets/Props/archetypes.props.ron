@@ -19,7 +19,7 @@
       clamp_min: None,
       clamp_max: None,
     ),
-    placement: Grid(cell: 20.0, jitter: 0.25, cap: Some(20)),
+    placement: Grid(cell: 20.0, jitter: 0.25, cap: Some(50)),
   ),
 
   (
@@ -29,6 +29,13 @@
       mesh: "props/meshes/grass_clump2.glb#Mesh0/Primitive0",
       material: Some("props/meshes/grass_clump2.glb#Material0"),
     ),
-    placement: Poisson(radius: 1.2, tries: 16, cap: Some(30)),
+    filters: (
+      altitude_min: Some(40.0),
+      altitude_max: Some(70.0),
+      slope_min_deg: None,
+      slope_max_deg: None,
+      biome_mask_any: None,
+    ),
+    placement: Poisson(radius: 1.2, tries: 16, cap: Some(600)),
   ),
 ]

@@ -1,49 +1,14 @@
-use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 use bevy::prelude::*;
-use bevy::input::{mouse::MouseMotion, keyboard::KeyCode, ButtonInput};
+use bevy::input::mouse::{MouseMotion, MouseWheel, MouseScrollUnit};
 
-use crate::actions::{PlayerAction, ActionState};
+use crate::actions::ActionState;
 use crate::heightmap_data::{HeightmapData, HeightTileCache, sample_height};
 use crate::setup::MainCamera;
-use crate::state::GameState;
+use crate::inputs::components::CameraOrbit;
 
-pub const MOVE_SPEED: f32 = 250.0;
-pub const ROTATE_SPEED: f32 = 0.2;
-pub const MAX_CAMERA_DT: f32 = 0.05; // never use a dt larger than 50ms
-
-#[derive(Component)]
-pub struct CameraOrbit {
-    pub focus: Vec3,
-    pub radius: f32,
-    pub yaw: f32,
-    pub pitch: f32,
-}
-
-pub fn input_mapping_system(
-    keys: Res<ButtonInput<KeyCode>>,
-    mut action_state: ResMut<ActionState>,
-) {
-    action_state.set(PlayerAction::MoveForward, keys.pressed(KeyCode::KeyW));
-    action_state.set(PlayerAction::MoveBackward, keys.pressed(KeyCode::KeyS));
-    action_state.set(PlayerAction::MoveLeft, keys.pressed(KeyCode::KeyA));
-    action_state.set(PlayerAction::MoveRight, keys.pressed(KeyCode::KeyD));
-}
-
-pub fn pause_toggle_system(
-    keys: Res<ButtonInput<KeyCode>>,
-    mut next_state: ResMut<NextState<GameState>>,
-    current_state: Res<State<GameState>>,
-) {
-    if keys.just_pressed(KeyCode::Escape) {
-        if current_state.get() == &GameState::Running {
-            next_state.set(GameState::Paused);
-            info!("Paused game");
-        } else if current_state.get() == &GameState::Paused {
-            next_state.set(GameState::Running);
-            info!("Resumed game");
-        }
-    }
-}
+const MAX_CAMERA_DT: f32 = 0.033;
+const MOVE_SPEED: f32 = 20.0;
+const ROTATE_SPEED: f32 = 0.5;
 
 pub fn camera_controller(
     time: Res<Time>,
@@ -55,11 +20,7 @@ pub fn camera_controller(
     mut cache: ResMut<HeightTileCache>,
     mut query: Query<(&mut Transform, &mut CameraOrbit), With<MainCamera>>,
 ) {
-    // 0) Clamp delta
-    let mut dt = time.delta_secs();
-    if dt > MAX_CAMERA_DT {
-        dt = MAX_CAMERA_DT;
-    }
+    let mut dt = time.delta_secs().min(MAX_CAMERA_DT);
 
     let Ok((mut tf, mut orbit)) = query.single_mut() else { return; };
 
@@ -68,10 +29,10 @@ pub fn camera_controller(
     let right = Vec2::new(-forward.y, forward.x);
 
     let mut dir = Vec2::ZERO;
-    if action_state.pressed(PlayerAction::MoveForward) { dir += forward; }
-    if action_state.pressed(PlayerAction::MoveBackward) { dir -= forward; }
-    if action_state.pressed(PlayerAction::MoveLeft) { dir -= right; }
-    if action_state.pressed(PlayerAction::MoveRight) { dir += right; }
+    if action_state.pressed(crate::actions::PlayerAction::MoveForward) { dir += forward; }
+    if action_state.pressed(crate::actions::PlayerAction::MoveBackward) { dir -= forward; }
+    if action_state.pressed(crate::actions::PlayerAction::MoveLeft) { dir -= right; }
+    if action_state.pressed(crate::actions::PlayerAction::MoveRight) { dir += right; }
 
     if dir != Vec2::ZERO {
         let delta = dir.normalize() * MOVE_SPEED * dt;

@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use bevy::render::camera::Projection;
 use bevy::render::camera::PerspectiveProjection;
 use bevy::pbr::CascadeShadowConfig;
-use crate::input::CameraOrbit;
+use crate::inputs::components::CameraOrbit;
 
 #[derive(Component)]
 pub struct MainCamera;

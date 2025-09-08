@@ -24,5 +24,5 @@ pub struct SpawnQueueConfig {
     pub max_per_frame: usize,
 }
 impl Default for SpawnQueueConfig {
-    fn default() -> Self { Self { max_per_frame: 200 } }
+    fn default() -> Self { Self { max_per_frame: 50 } }
 }

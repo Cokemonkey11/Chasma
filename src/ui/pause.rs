@@ -42,5 +42,3 @@ pub fn despawn_pause_overlay(
     }
 }
 
-
-
